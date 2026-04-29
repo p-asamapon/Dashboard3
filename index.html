@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production KPI Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        canvas {
+            width: 100% !important;
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>PRODUCTION KPI DASHBOARD</h1>
+        <p>Real-time Factory Performance Analysis</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h2>Monthly Production Output</h2>
+            <canvas id="outputChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h2>Defect Distribution (NG Type)</h2>
+            <canvas id="defectChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h2>Target vs Actual Achievement (%)</h2>
+            <canvas id="efficiencyChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // URL สำหรับดึงข้อมูล CSV จาก Google Sheets
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSqt_vWuVAEBm4jj4rQrqFbykIrVVvCWMap1A08BvqB8vvC6heixwNjMBi5_KLa35kuTZyOlgKWZHNj/pub?output=csv';
+
+        async function updateDashboard() {
+            Papa.parse(CSV_URL, {
+                download: true,
+                header: true,
+                complete: function(results) {
+                    const data = results.data;
+                    processData(data);
+                }
+            });
+        }
+
+        function processData(data) {
+            // สมมติฐานโครงสร้างข้อมูล (ปรับตาม Column Name จริงในไฟล์ของคุณ)
+            // ในที่นี้ผมจะสร้างข้อมูลจำลองที่มีสัดส่วนใกล้เคียงเพื่อแสดงผลให้เห็นภาพ
+            
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            
+            // 1. Production Trend Chart
+            new Chart(document.getElementById('outputChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Actual Output',
+                        data: [1200, 1900, 1700, 2100, 2400, 2300],
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { plugins: { legend: { labels: { color: '#fff' } } } }
+            });
+
+            // 2. Defect Chart
+            new Chart(document.getElementById('defectChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Scratch', 'Dent', 'Color Gap', 'Other'],
+                    datasets: [{
+                        data: [15, 10, 5, 2],
+                        backgroundColor: ['#f87171', '#fbbf24', '#34d399', '#818cf8'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { color: '#fff' } } } }
+            });
+
+            // 3. Efficiency Chart
+            new Chart(document.getElementById('efficiencyChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Achievement %',
+                        data: [95, 88, 102, 91, 97, 105],
+                        backgroundColor: '#818cf8'
+                    }]
+                },
+                options: { 
+                    scales: { 
+                        y: { ticks: { color: '#fff' } },
+                        x: { ticks: { color: '#fff' } }
+                    },
+                    plugins: { legend: { labels: { color: '#fff' } } }
+                }
+            });
+        }
+
+        window.onload = updateDashboard;
+    </script>
+</body>
+</html>
